@@ -303,10 +303,13 @@ main section:has(#path){padding-inline:8px}main section:has(#path)>h2,main secti
 #jEmo[hidden],#jTimer[hidden],#jTimerBtn[hidden]{display:none}
 #moodSvg{width:100%;height:auto;display:block;overflow:visible}
 .mwave{margin:4px 0 12px}
-#moodBtns{display:grid;grid-auto-flow:column;grid-auto-columns:max-content;grid-template-rows:repeat(2,auto);gap:8px;justify-content:start;overflow-x:auto;margin:0 -20px;padding:2px 20px 10px;scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 18px,#000 calc(100% - 40px),transparent);mask-image:linear-gradient(90deg,transparent 0,#000 18px,#000 calc(100% - 40px),transparent)}
-#moodBtns::-webkit-scrollbar{display:none}
-#moodBtns button{font-size:14px;padding:8px 14px;white-space:nowrap;border-color:color-mix(in srgb,var(--lc) 40%,var(--line))}
-#moodBtns .on{border-color:var(--lc);background:color-mix(in srgb,var(--lc) 18%,transparent)}
+#moodBtns .mrow{display:flex;gap:8px;overflow-x:auto;margin:0 -20px;padding:4px 20px 8px;scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 18px,#000 calc(100% - 40px),transparent);mask-image:linear-gradient(90deg,transparent 0,#000 18px,#000 calc(100% - 40px),transparent)}
+#moodBtns .mrow::-webkit-scrollbar{display:none}
+#moodBtns button{flex:none;font-size:14px;padding:8px 14px;white-space:nowrap;border-color:color-mix(in srgb,var(--lc) 40%,var(--line))}
+#moodBtns .up button{color:color-mix(in srgb,var(--lc) 35%,var(--ink));border-color:color-mix(in srgb,var(--lc) 55%,transparent);background:color-mix(in srgb,var(--lc) 6%,transparent);box-shadow:0 0 10px color-mix(in srgb,var(--lc) 12%,transparent)}
+#moodBtns .dn button{color:color-mix(in srgb,var(--lc) 30%,var(--mute))}
+#moodBtns button{transition:background .3s,border-color .3s,box-shadow .3s}
+#moodBtns .on,#moodBtns .up .on{color:var(--ink);border-color:var(--lc);background:color-mix(in srgb,var(--lc) 18%,transparent);box-shadow:0 0 12px color-mix(in srgb,var(--lc) 28%,transparent)}
 </style>
 </head>
 <body>
@@ -372,7 +375,7 @@ main section:has(#path){padding-inline:8px}main section:has(#path)>h2,main secti
   <div class="mwave"><svg id="moodSvg" viewBox="0 0 340 190" aria-label="Волна настроения за 30 дней"></svg></div>
   <p class="carehead">Как я сегодня</p>
   <div id="moodBtns"></div>
-  <p class="swipe">листай вбок: слева тяжелее, справа светлее ›</p>
+  <p class="swipe">сверху светлое, снизу тяжёлое · листай вбок ›</p>
   <p class="muted" id="moodNote" style="text-align:center;min-height:1.6em"></p>
  </section>
 
@@ -872,10 +875,12 @@ let moodAnim=true,moodRaf=0;
 function renderMood(){
  const svg=$('moodSvg');if(!svg)return;const M=S.mood||{},t=today(),N=30,X0=14,X1=326,Y=v=>160-(v-1)*32;
  const pts=[];for(let i=0;i<N;i++){const k=addDays(t,i-N+1),v=M[k];if(v)pts.push([X0+(X1-X0)*i/(N-1),Y(v)])}
- const tv=M[t],tw=(S.moodW||{})[t]||(tv?MOODV[tv][0]:''),LC=['','#b7869c','#d98fae','#c9a7c0','#f0b8a0','#ffd08a'];
- const mb=$('moodBtns'),sl=mb.scrollLeft;
- $('moodBtns').innerHTML=MOODV.flatMap((ws,l)=>ws.map(w=>`<button data-m="${l}" data-w="${w}" style="--lc:${LC[l]}" class="${l===tv&&w===tw?'on':''}" aria-pressed="${l===tv&&w===tw}">${w}</button>`)).join('');
- mb.scrollLeft=sl;
+ const tv=M[t],tw=(S.moodW||{})[t]||(tv?MOODV[tv][0]:'');
+ const mb=$('moodBtns'),sl=[...mb.querySelectorAll('.mrow')].map(r=>r.scrollLeft);
+ const mix=(c1,c2,q)=>'#'+[0,2,4].map(i=>Math.round(parseInt(c1.slice(1+i,3+i),16)*(1-q)+parseInt(c2.slice(1+i,3+i),16)*q).toString(16).padStart(2,'0')).join('');
+ const row=(ls,c1,c2)=>{const a=ls.flatMap(l=>MOODV[l].map(w=>[l,w]));return a.map(([l,w],i)=>{const lc=mix(c1,c2,i/(a.length-1)),on=l===tv&&w===tw;return `<button data-m="${l}" data-w="${w}" style="--lc:${lc}" class="${on?'on':''}" aria-pressed="${on}">${w}</button>`}).join('')};
+ mb.innerHTML=`<div class="mrow up" aria-label="светлые">${row([5,4,3],'#f6d6a8','#d9a9bd')}</div><div class="mrow dn" aria-label="тяжёлые">${row([2,1],'#c08aa4','#7d6676')}</div>`;
+ mb.querySelectorAll('.mrow').forEach((r,i)=>r.scrollLeft=sl[i]||0);
  $('moodNote').textContent=tv?tw[0].toUpperCase()+tw.slice(1)+'. '+MOODW[tv]:'';
  let d='';const P=pts.length?pts:[[X0,Y(3)],[X1,Y(3)]];
  if(P.length===1)P.unshift([Math.max(X0,P[0][0]-40),P[0][1]]);
