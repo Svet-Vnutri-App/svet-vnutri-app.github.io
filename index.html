@@ -370,7 +370,7 @@ main section:has(#path){padding-inline:8px}main section:has(#path)>h2,main secti
   <div class="mwave"><svg id="moodSvg" viewBox="0 0 340 190" aria-label="Волна настроения за 30 дней"></svg></div>
   <p class="carehead">Как я сегодня</p>
   <div class="today" id="moodBtns">
-   <button data-m="1">очень тяжело</button><button data-m="2">тяжело</button><button data-m="3">ровно</button><button data-m="4">светлее</button><button data-m="5">хорошо</button>
+   <button data-m="1">разбита</button><button data-m="2">грустно</button><button data-m="3">спокойно</button><button data-m="4">легче</button><button data-m="5">живая</button>
   </div>
   <p class="muted" id="moodNote" style="text-align:center;min-height:1.6em"></p>
  </section>
@@ -865,7 +865,7 @@ function mark(k,s,note){
 $('careBtns').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
  if(b.dataset.add){$('careForm').hidden=false;$('careIn').focus();return}
  toggleCare(b.dataset.c);const c=$('sparks');c.classList.remove('pop');void c.offsetWidth;c.classList.add('pop')});
-const MOODW=['','Очень тяжело. Ты отметила, и это уже забота о себе.','Тяжело. Волна опустилась, но она движется.','Ровно. Тихий день тоже часть пути.','Светлее. Запомни, что помогло сегодня.','Хорошо. Запомни это чувство 🤍'];
+const MOODW=['','Разбита. Ты отметила это, и это уже забота о себе.','Грустно. Волна опустилась, но она движется.','Спокойно. Тихий день тоже часть пути.','Легче. Запомни, что помогло сегодня.','Живая. Запомни это чувство 🤍'];
 let moodAnim=true,moodRaf=0;
 function renderMood(){
  const svg=$('moodSvg');if(!svg)return;const M=S.mood||{},t=today(),N=30,X0=14,X1=326,Y=v=>160-(v-1)*32;
@@ -885,7 +885,7 @@ function renderMood(){
  <radialGradient id="mwO"><stop offset="0" stop-color="#fffaf3"/><stop offset=".35" stop-color="#ffd3df"/><stop offset=".7" stop-color="#ff8fb0" stop-opacity=".5"/><stop offset="1" stop-color="#ff8fb0" stop-opacity="0"/></radialGradient>
  <filter id="mwB" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.2"/></filter></defs>
  ${grid}
- <text x="${X0}" y="${Y(5)-10}" fill="var(--mute)" font-size="10">хорошо</text><text x="${X0}" y="${Y(1)+20}" fill="var(--mute)" font-size="10">очень тяжело</text>
+ <text x="${X0}" y="${Y(5)-10}" fill="var(--mute)" font-size="10">живая</text><text x="${X0}" y="${Y(1)+20}" fill="var(--mute)" font-size="10">разбита</text>
  <text x="${X1}" y="${Y(1)+20}" fill="var(--mute)" font-size="10" text-anchor="end">сегодня</text>
  ${empty?'':`<path d="${d} L${last[0]},176 L${P[0][0]},176Z" fill="url(#mwF)"/>`}
  <path d="${d}" fill="none" stroke="url(#mwG)" stroke-width="2.4" stroke-linecap="round" ${empty?'stroke-dasharray="2 6" opacity=".5"':''} filter="url(#mwB)" opacity=".7"/>
