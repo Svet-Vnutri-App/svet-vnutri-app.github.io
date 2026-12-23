@@ -218,6 +218,19 @@ blockquote{margin:6px 0 10px;padding:0 0 0 16px;border-left:1px solid var(--pink
 .note{font-size:13px;color:var(--mute);border:1px dashed var(--line);border-radius:12px;padding:10px 12px;margin:12px 0}
 .warn{border:1px solid var(--amber);border-radius:14px;padding:12px 14px;margin:14px 0;font-size:15px}
 .warn b{color:var(--amber);font-weight:500}
+.bpick{display:flex;gap:8px;overflow-x:auto;margin:6px -20px 4px;padding:4px 20px 8px;scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 18px,#000 calc(100% - 40px),transparent);mask-image:linear-gradient(90deg,transparent 0,#000 18px,#000 calc(100% - 40px),transparent)}
+.bpick::-webkit-scrollbar{display:none}
+.bpick button{flex:none;font-size:14px;padding:8px 14px;white-space:nowrap;transition:background .4s,border-color .4s,color .4s,box-shadow .4s}
+.bpick button.on{background:color-mix(in srgb,#ff8fb0 22%,transparent);border-color:#ff8fb0;color:#fff;box-shadow:0 0 16px -4px rgba(255,143,176,.6)}
+.bwhy{min-height:118px}.bwhy p{margin:6px 0}.bname{font-family:Jost,Manrope,sans-serif;font-weight:300;font-size:19px;color:var(--pink)}
+.brh{font-size:13px}
+.bstage{text-align:center;margin:10px 0 4px}
+.borb{width:170px;height:170px;margin:4px auto;border-radius:50%;background:radial-gradient(circle,#fffaf3 0,#ffd0dd 28%,color-mix(in srgb,#ff8fb0 40%,transparent) 55%,transparent 70%);transform:scale(.55);display:flex;align-items:center;justify-content:center;transition-property:transform;transition-timing-function:ease-in-out}
+.borb span{font:300 26px Jost,Manrope,sans-serif;color:#5a3a48;opacity:.75}
+.bstage .lbl{font-family:Jost,Manrope,sans-serif;font-weight:200;font-size:22px;letter-spacing:.05em;margin:4px 0;transition:opacity .4s}
+.bstage .el{margin:0 0 6px;min-height:1.4em}
+.bdur{display:flex;gap:8px;justify-content:center;margin:4px 0 10px}.bdur button{font-size:13px;padding:6px 12px}.bdur button.on{border-color:#ff8fb0;color:#fff}
+.bgo{display:block;margin:0 auto 6px}
 .breath{text-align:center;margin:14px 0}
 .orb{width:130px;height:130px;margin:6px auto;border-radius:50%;background:radial-gradient(circle,#fffaf3 0,#ffd0dd 30%,color-mix(in srgb,#ff8fb0 40%,transparent) 55%,transparent 70%);transform:scale(.55)}
 .breath.run .orb{animation:br 10s ease-in-out infinite}
@@ -421,10 +434,14 @@ main section:has(#path){padding-inline:8px}main section:has(#path)>h2,main secti
  <p class="motto">Нет правил. Есть только ты и твоё тело. Делай, как чувствуется.</p>
  <button class="bigbtn" id="sos2">меня накрыло</button>
 
- <details class="card soon" id="c-breath"><summary aria-disabled="true"><b>Дыхание</b><span class="dev">в разработке</span></summary><div class="body">
-  <p>Длинный выдох включает систему отдыха, поэтому выдох всегда длиннее вдоха. Вдох носом, медленный выдох ртом.</p>
-  <div class="breath" id="helpBreath"><div class="orb"></div><p class="lbl">выдох длиннее вдоха</p><p class="el muted"></p><button>дышать вместе</button></div>
-  <p class="muted">Круг растёт, пока ты вдыхаешь 4 секунды, и медленно сжимается на выдохе 6 секунд.</p>
+ <details class="card" id="c-breath"><summary><b>Дыхание</b></summary><div class="body">
+  <p>Дыхание идёт само, но им можно управлять. Меняешь ритм дыхания, и тело меняет состояние вслед за ним. Выбери, что тебе сейчас нужно, и дыши вместе с шариком.</p>
+  <div class="bpick" id="bPick" role="tablist" aria-label="Виды дыхания"></div>
+  <div class="bwhy"><p class="bname" id="bName"></p><p id="bWhy"></p><p class="brh muted" id="bRh"></p></div>
+  <div class="bstage" id="bStage"><div class="borb" id="bOrb"><span id="bCnt"></span></div><p class="lbl" id="bPh">повтори за мной</p><p class="el muted" id="bEl"></p></div>
+  <div class="bdur" id="bDur"><button data-m="1">1 мин</button><button data-m="3">3 мин</button><button data-m="5" class="on">5 мин</button><button data-m="10">10 мин</button></div>
+  <button class="bgo" id="bGo">повтори за мной</button>
+  <p class="note">Дыши мягко, без усилия. Если кружится голова, не хватает воздуха или стало тревожнее, остановись и дыши как обычно. Это не лечение: при астме, болезнях сердца, беременности или панических атаках сначала посоветуйся с врачом.</p>
  </div></details>
 
  <details class="card soon" id="c-apathy"><summary aria-disabled="true"><b>Нет сил</b><span class="dev">в разработке</span></summary><div class="body">
@@ -943,7 +960,40 @@ function breath(root,onSec){const lb=root.querySelector('.lbl'),bt=root.querySel
  bt.onclick=()=>{if(iv)return stop();t0=Date.now();addCare('подышала');root.classList.add('run');bt.textContent='остановить';
   const tick=()=>{const s=(Date.now()-t0)/1000;lb.textContent=s%10<4?'вдох носом':'длинный выдох ртом';el.textContent=Math.floor(s/60)+':'+pad(Math.floor(s%60))+(s<600?' из 10 минут':' · волна прошла');if(onSec)onSec(s)};tick();iv=setInterval(tick,250)};
  return stop}
-const stopSos=breath($('sosBreath'),sec=>{if(sec>=40)liftHead('breath')}),stopHelp=breath($('helpBreath'));
+const stopSos=breath($('sosBreath'),sec=>{if(sec>=40)liftHead('breath')});
+// дыхание: несколько техник, «повтори за мной»
+const BR=[
+ {id:'sigh',n:'Когда накрыло',t:'Циклический вздох',w:'Двойной вдох носом и долгий выдох ртом. Так тело само дышит, когда успокаивается после слёз: второй короткий вдох до конца расправляет лёгкие, а долгий выдох снимает напряжение. В исследовании 5 минут такого дыхания в день поднимали настроение сильнее, чем медитация.',p:[['вдох носом',2,.82],['и ещё чуть-чуть',1,1],['долгий выдох ртом',6,0]],m:5},
+ {id:'calm',n:'Успокоиться',t:'Медленное дыхание',w:'Вдох на 4, выдох на 6. Когда дыхание замедляется, вслед за ним замедляется и сердце, и тело получает сигнал «опасности нет». Самое простое, с него можно начинать всегда.',p:[['вдох носом',4,1],['медленный выдох',6,0]],m:3},
+ {id:'even',n:'Ровный ритм',t:'Резонансное дыхание',w:'Ровно 5 секунд вдох и 5 секунд выдох, около шести вдохов в минуту. В этом темпе сердце и дыхание начинают работать в лад, и тревога становится тише. Лучше всего работает, если делать 5–10 минут каждый день, а не только в плохой момент.',p:[['вдох носом',5,1],['выдох носом',5,0]],m:10},
+ {id:'sleep',n:'Перед сном',t:'Дыхание животом',w:'Ляг, одну ладонь положи на живот. На вдохе живот поднимается, на выдохе мягко опускается, грудь почти не двигается. Глубокое спокойное дыхание переводит тело в режим отдыха, и уснуть становится легче.',p:[['вдох животом',4,1],['мягкий выдох',6,0]],m:5}
+];
+let bSel=BR[0],bMin=5,bIv=null,bT0=0;
+function bRender(){
+ $('bPick').innerHTML=BR.map(b=>`<button role="tab" data-b="${b.id}" class="${b===bSel?'on':''}" aria-selected="${b===bSel}">${b.n}</button>`).join('');
+ $('bName').textContent=bSel.t;$('bWhy').textContent=bSel.w;
+ $('bRh').textContent='Ритм: '+bSel.p.map(x=>x[0]+' '+x[1]+' с').join(' · ')+' · советуем '+bSel.m+' мин';
+}
+function bStop(){clearInterval(bIv);bIv=null;const o=$('bOrb');o.style.transitionDuration='1.2s';o.style.transform='scale(.55)';$('bCnt').textContent='';$('bPh').textContent='повтори за мной';$('bEl').textContent='';$('bGo').textContent='повтори за мной'}
+function bStart(){
+ bT0=Date.now();addCare('подышала');$('bGo').textContent='остановить';
+ const cyc=bSel.p.reduce((a,x)=>a+x[1],0),total=bMin*60,o=$('bOrb'),reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ let last=-1;
+ const tick=()=>{const s=(Date.now()-bT0)/1000;if(s>=total){bStop();$('bPh').textContent='готово 🤍';$('bEl').textContent='Посмотри, как ты сейчас';return}
+  let c=s%cyc,i=0;while(c>=bSel.p[i][1]){c-=bSel.p[i][1];i++}
+  const ph=bSel.p[i],key=Math.floor(s/cyc)*10+i;
+  if(key!==last){last=key;$('bPh').textContent=ph[0];if(!reduce){o.style.transitionDuration=ph[1]+'s';o.style.transform=`scale(${.55+.45*ph[2]})`}
+   if(navigator.vibrate)try{navigator.vibrate(18)}catch(e){}}
+  $('bCnt').textContent=Math.ceil(ph[1]-c);
+  const r=total-s;$('bEl').textContent=Math.floor(r/60)+':'+pad(Math.floor(r%60));};
+ tick();bIv=setInterval(tick,200);
+}
+$('bPick').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;bSel=BR.find(x=>x.id===b.dataset.b);if(bIv)bStop();bMin=bSel.m;[...$('bDur').children].forEach(x=>x.classList.toggle('on',+x.dataset.m===bMin));bRender()});
+$('bDur').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;bMin=+b.dataset.m;[...$('bDur').children].forEach(x=>x.classList.toggle('on',x===b));if(bIv){bStop()}});
+$('bGo').addEventListener('click',()=>bIv?bStop():bStart());
+bRender();
+const stopHelp=bStop;
+
 function addNote(k,text){const n=S.days[k]?.n,d=new Date();mark(k,undefined,(n?n+'\n\n':'')+pad(d.getHours())+':'+pad(d.getMinutes())+' '+text)}
 let liftBy='';
 function lowerHead(){liftBy='';$('sosFig').classList.remove('up');$('endFig').hidden=true;$('endFig').classList.remove('done')}
