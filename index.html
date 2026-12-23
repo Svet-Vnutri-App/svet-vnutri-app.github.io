@@ -304,7 +304,7 @@ main section:has(#path){padding-inline:8px}main section:has(#path)>h2,main secti
 #moodSvg{width:100%;height:auto;display:block;overflow:visible}
 .mwave{margin:4px 0 12px}
 #moodBtns button{font-size:14px;padding:8px 14px}
-#moodVar{margin-top:10px}#moodVar button{font-size:13px;padding:6px 12px;min-height:36px;border-style:dashed}
+#moodVar{display:grid;grid-auto-flow:column;grid-auto-columns:max-content;grid-template-rows:repeat(2,auto);gap:8px;justify-content:start;overflow-x:auto;margin:12px -20px 0;padding:2px 20px 10px;scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 18px,#000 calc(100% - 40px),transparent);mask-image:linear-gradient(90deg,transparent 0,#000 18px,#000 calc(100% - 40px),transparent)}#moodVar::-webkit-scrollbar{display:none}#moodVar button{font-size:14px;padding:8px 14px;white-space:nowrap;border-style:dashed}#moodSw[hidden]{display:none}
 #moodVar .on{border-style:solid;border-color:var(--pink);background:color-mix(in srgb,var(--pink) 12%,transparent)}
 #moodVar[hidden]{display:none}
 #moodBtns .on{border-color:var(--pink);background:color-mix(in srgb,var(--pink) 16%,transparent)}
@@ -375,7 +375,7 @@ main section:has(#path){padding-inline:8px}main section:has(#path)>h2,main secti
   <div class="today" id="moodBtns">
    <button data-m="1">разбита</button><button data-m="2">грустно</button><button data-m="3">спокойно</button><button data-m="4">легче</button><button data-m="5">живая</button>
   </div>
-  <div class="today" id="moodVar" hidden></div>
+  <div id="moodVar" hidden></div><p class="swipe" id="moodSw" hidden>как точнее? листай вбок, там ещё ›</p>
   <p class="muted" id="moodNote" style="text-align:center;min-height:1.6em"></p>
  </section>
 
@@ -870,14 +870,14 @@ $('careBtns').addEventListener('click',e=>{const b=e.target.closest('button');if
  if(b.dataset.add){$('careForm').hidden=false;$('careIn').focus();return}
  toggleCare(b.dataset.c);const c=$('sparks');c.classList.remove('pop');void c.offsetWidth;c.classList.add('pop')});
 const MOODW=['','Ты отметила это, и это уже забота о себе.','Волна опустилась, но она движется.','Тихий день тоже часть пути.','Запомни, что помогло сегодня.','Запомни это чувство 🤍'];
-const MOODV=[[],['разбита','на дне','пусто','больно'],['грустно','тяжело','тоскливо','накрывает'],['спокойно','держусь','тихо','ровно'],['легче','дышу','светает','отпускает'],['живая','свечусь','лечу','я снова я']];
+const MOODV=[[],['разбита','на дне','пусто','больно','реву','не могу дышать','всё валится из рук','хочется спрятаться','злюсь на себя','одиноко'],['грустно','тяжело','тоскливо','накрывает','скучаю','тревожно','нет сил','всё раздражает','плакала','ком в горле'],['спокойно','держусь','тихо','ровно','устала, но держусь','без слёз','обычный день','просто живу','немного лучше','сама по себе'],['легче','дышу','светает','отпускает','улыбнулась','выспалась','хочется гулять','появились силы','сделала для себя','вижу выход'],['живая','свечусь','лечу','я снова я','люблю себя','смеялась','хочу всё успеть','полна сил','горжусь собой','свободна']];
 let moodAnim=true,moodRaf=0;
 function renderMood(){
  const svg=$('moodSvg');if(!svg)return;const M=S.mood||{},t=today(),N=30,X0=14,X1=326,Y=v=>160-(v-1)*32;
  const pts=[];for(let i=0;i<N;i++){const k=addDays(t,i-N+1),v=M[k];if(v)pts.push([X0+(X1-X0)*i/(N-1),Y(v)])}
  const tv=M[t];document.querySelectorAll('#moodBtns button').forEach(b=>b.classList.toggle('on',+b.dataset.m===tv));
  const tw=(S.moodW||{})[t]||(tv?MOODV[tv][0]:'');
- $('moodVar').hidden=!tv;$('moodVar').innerHTML=tv?MOODV[tv].map(w=>`<button data-w="${w}" class="${w===tw?'on':''}">${w}</button>`).join(''):'';
+ $('moodVar').hidden=!tv;$('moodSw').hidden=!tv;$('moodVar').innerHTML=tv?MOODV[tv].map(w=>`<button data-w="${w}" class="${w===tw?'on':''}">${w}</button>`).join(''):'';
  $('moodNote').textContent=tv?tw[0].toUpperCase()+tw.slice(1)+'. '+MOODW[tv]:'';
  let d='';const P=pts.length?pts:[[X0,Y(3)],[X1,Y(3)]];
  if(P.length===1)P.unshift([Math.max(X0,P[0][0]-40),P[0][1]]);
