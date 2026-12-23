@@ -304,6 +304,9 @@ main section:has(#path){padding-inline:8px}main section:has(#path)>h2,main secti
 #moodSvg{width:100%;height:auto;display:block;overflow:visible}
 .mwave{margin:4px 0 12px}
 #moodBtns button{font-size:14px;padding:8px 14px}
+#moodVar{margin-top:10px}#moodVar button{font-size:13px;padding:6px 12px;min-height:36px;border-style:dashed}
+#moodVar .on{border-style:solid;border-color:var(--pink);background:color-mix(in srgb,var(--pink) 12%,transparent)}
+#moodVar[hidden]{display:none}
 #moodBtns .on{border-color:var(--pink);background:color-mix(in srgb,var(--pink) 16%,transparent)}
 </style>
 </head>
@@ -372,6 +375,7 @@ main section:has(#path){padding-inline:8px}main section:has(#path)>h2,main secti
   <div class="today" id="moodBtns">
    <button data-m="1">разбита</button><button data-m="2">грустно</button><button data-m="3">спокойно</button><button data-m="4">легче</button><button data-m="5">живая</button>
   </div>
+  <div class="today" id="moodVar" hidden></div>
   <p class="muted" id="moodNote" style="text-align:center;min-height:1.6em"></p>
  </section>
 
@@ -865,13 +869,16 @@ function mark(k,s,note){
 $('careBtns').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
  if(b.dataset.add){$('careForm').hidden=false;$('careIn').focus();return}
  toggleCare(b.dataset.c);const c=$('sparks');c.classList.remove('pop');void c.offsetWidth;c.classList.add('pop')});
-const MOODW=['','Разбита. Ты отметила это, и это уже забота о себе.','Грустно. Волна опустилась, но она движется.','Спокойно. Тихий день тоже часть пути.','Легче. Запомни, что помогло сегодня.','Живая. Запомни это чувство 🤍'];
+const MOODW=['','Ты отметила это, и это уже забота о себе.','Волна опустилась, но она движется.','Тихий день тоже часть пути.','Запомни, что помогло сегодня.','Запомни это чувство 🤍'];
+const MOODV=[[],['разбита','на дне','пусто','больно'],['грустно','тяжело','тоскливо','накрывает'],['спокойно','держусь','тихо','ровно'],['легче','дышу','светает','отпускает'],['живая','свечусь','лечу','я снова я']];
 let moodAnim=true,moodRaf=0;
 function renderMood(){
  const svg=$('moodSvg');if(!svg)return;const M=S.mood||{},t=today(),N=30,X0=14,X1=326,Y=v=>160-(v-1)*32;
  const pts=[];for(let i=0;i<N;i++){const k=addDays(t,i-N+1),v=M[k];if(v)pts.push([X0+(X1-X0)*i/(N-1),Y(v)])}
  const tv=M[t];document.querySelectorAll('#moodBtns button').forEach(b=>b.classList.toggle('on',+b.dataset.m===tv));
- $('moodNote').textContent=tv?MOODW[tv]:'';
+ const tw=(S.moodW||{})[t]||(tv?MOODV[tv][0]:'');
+ $('moodVar').hidden=!tv;$('moodVar').innerHTML=tv?MOODV[tv].map(w=>`<button data-w="${w}" class="${w===tw?'on':''}">${w}</button>`).join(''):'';
+ $('moodNote').textContent=tv?tw[0].toUpperCase()+tw.slice(1)+'. '+MOODW[tv]:'';
  let d='';const P=pts.length?pts:[[X0,Y(3)],[X1,Y(3)]];
  if(P.length===1)P.unshift([Math.max(X0,P[0][0]-40),P[0][1]]);
  d='M'+P[0].join(',');
@@ -903,7 +910,8 @@ function renderMood(){
  put(0);moodRaf=requestAnimationFrame(step);
 }
 $('moodBtns').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=today(),v=+b.dataset.m;
- S.mood=Object.assign({},S.mood||{});if(S.mood[k]===v)delete S.mood[k];else S.mood[k]=v;moodAnim=true;save()});
+ S.mood=Object.assign({},S.mood||{});S.moodW=Object.assign({},S.moodW||{});delete S.moodW[k];if(S.mood[k]===v)delete S.mood[k];else S.mood[k]=v;moodAnim=true;save()});
+$('moodVar').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.moodW=Object.assign({},S.moodW||{});S.moodW[today()]=b.dataset.w;save()});
 $('todayBtns').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=today(),s=S.days[k]?.s===b.dataset.s?'':b.dataset.s;
  if(s==='ok'||s==='hard'){fresh=k;const c=$('count');c.classList.remove('pop');void c.offsetWidth;c.classList.add('pop')}
  view=new Date();view.setDate(1);mark(k,s)});
@@ -1079,7 +1087,7 @@ render();route();
   const to=setTimeout(()=>{$('saved').textContent='Облако не отвечает, данные на этом устройстве'},10000);
   const snap=await db.doc('data/users/'+uid+'/state').get();
   clearTimeout(to);
-  if(snap.exists){const r=snap.data();S={start:r.start||S.start,reasons:[...(r.reasons||[])],days:JSON.parse(JSON.stringify(r.days||{})),spring:Object.assign({},r.spring||{},S.spring||{}),care:Object.assign({},r.care||{},S.care||{}),seen:[r.seen||'',S.seen||''].sort().pop(),returned:[r.returned||'',S.returned||''].sort().pop(),guideSeen:r.guideSeen||S.guideSeen||0,mood:Object.assign({},r.mood||{},S.mood||{}),myCare:[...new Set([...(r.myCare||[]),...(S.myCare||[])])]};try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+  if(snap.exists){const r=snap.data();S={start:r.start||S.start,reasons:[...(r.reasons||[])],days:JSON.parse(JSON.stringify(r.days||{})),spring:Object.assign({},r.spring||{},S.spring||{}),care:Object.assign({},r.care||{},S.care||{}),seen:[r.seen||'',S.seen||''].sort().pop(),returned:[r.returned||'',S.returned||''].sort().pop(),guideSeen:r.guideSeen||S.guideSeen||0,mood:Object.assign({},r.mood||{},S.mood||{}),moodW:Object.assign({},r.moodW||{},S.moodW||{}),myCare:[...new Set([...(r.myCare||[]),...(S.myCare||[])])]};try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
   ready=true;render();
   if(!snap.exists&&(Object.keys(S.days).length||S.reasons.length))save();
   if(snap.exists&&(Object.keys(S.spring).length>Object.keys(snap.data().spring||{}).length||Object.keys(S.care).length>Object.keys(snap.data().care||{}).length||Object.keys(S.mood||{}).length>Object.keys(snap.data().mood||{}).length))save();
