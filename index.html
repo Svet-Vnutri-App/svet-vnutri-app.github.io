@@ -357,7 +357,7 @@ main section:has(#path){padding-inline:8px}main section:has(#path)>h2,main secti
   <div class="stats">
    <div class="stat"><b id="sTotal">0</b><span id="lTotal">дней с начала пути</span></div>
    <div class="stat"><b id="sHard">0</b><span id="lHard">трудных дней выдержала</span></div>
-   <div class="stat"><b id="sOk">0</b><span>раз отметила «держусь»</span></div>
+   <div class="stat"><b id="sOk">0</b><span id="lOk">раз отметила «держусь»</span></div>
    <div class="stat"><b id="sSlip">0</b><span id="lSlip">откатов позади</span></div>
   </div>
   <div class="steps" id="steps"></div>
@@ -825,7 +825,7 @@ function render(){
  const d=parse(st.from);
  $('since').textContent='с '+d.toLocaleDateString('ru-RU',{day:'numeric',month:'long',year:'numeric'}).replace(' г.','');
  $('sTotal').textContent=st.total;$('sHard').textContent=st.hard;$('sOk').textContent=st.ok;$('sSlip').textContent=st.slips;
- {const pl=(n,f)=>f[n%10===1&&n%100!==11?0:n%10>=2&&n%10<=4&&(n%100<10||n%100>=20)?1:2];$('lTotal').textContent=pl(st.total,['день','дня','дней'])+' с начала пути';$('lHard').textContent=pl(st.hard,['трудный день','трудных дня','трудных дней'])+' выдержала';$('lSlip').textContent=pl(st.slips,['откат','отката','откатов'])+' позади'}
+ {const pl=(n,f)=>f[n%10===1&&n%100!==11?0:n%10>=2&&n%10<=4&&(n%100<10||n%100>=20)?1:2];$('lTotal').textContent=pl(st.total,['день','дня','дней'])+' с начала пути';$('lHard').textContent=pl(st.hard,['трудный день','трудных дня','трудных дней'])+' выдержала';$('lSlip').textContent=pl(st.slips,['откат','отката','откатов'])+' позади';$('lOk').textContent=pl(st.ok,['раз','раза','раз'])+' отметила «держусь»'}
  {const n=$('slipNote');if(st.last&&diff(st.last,today())<=7){n.textContent=`Откат ${parse(st.last).toLocaleDateString('ru-RU',{day:'numeric',month:'long'})}. Это нормально, так бывает почти у всех. Твои дни никуда не делись 🤍`;n.hidden=false}else n.hidden=true}
  const nx=MS.find(m=>m>st.streak);
  $('steps').innerHTML=MS.map(m=>`<div class="step ${st.streak>=m?'done':m===nx?'next':''}">${m}</div>`).join('');
